@@ -1,0 +1,52 @@
+<RCC>
+  <qresource prefix="/images">
+    <file>pictures/icons8-ask-question-50.png</file>
+    <file>pictures/icons8-question-mark-64.png</file>
+    <file>pictures/icons8-star-48.png</file>
+    <file>pictures/icons8-open-email-50 (1).png</file>
+    <file>pictures/icons8-dollar-coin-50 (1).png</file>
+    <file>pictures/icons8-multicultural-people-50.png</file>
+    <file>pictures/icons8-bungalow-50 (1).png</file>
+    <file>pictures/icons8-male-user-50.png</file>
+    <file>pictures/2024091218322735.png</file>
+    <file>pictures/2024091218323861.png</file>
+    <file>pictures/2024091218325491.png</file>
+    <file>pictures/2024091218330846.png</file>
+    <file>pictures/icons8-dot-48.png</file>
+    <file>pictures/icons8-dot-50.png</file>
+    <file>pictures/icons8-account-80.png</file>
+    <file>pictures/icons8-time-80.png</file>
+    <file>pictures/icons8-statistics-report-50.png</file>
+    <file>pictures/icons8-create-64.png</file>
+    <file>pictures/icons8-menu-80.png</file>
+    <file>pictures/icons8-multiply-50.png</file>
+    <file>pictures/icons8-shrink-50 (1).png</file>
+    <file>pictures/icons8-minus-24 (1).png</file>
+    <file>pictures/icons8-settings-50.png</file>
+    <file>pictures/icons8-envelope-50.png</file>
+    <file>pictures/icons8-name-50.png</file>
+    <file>pictures/icons8-search-50 (1).png</file>
+    <file>pictures/icons8-expand-arrows-64.png</file>
+    <file>pictures/3b4bbf6382a7285034408ae18e188cf.jpg</file>
+    <file>pictures/icons8-test-account-50 (1).png</file>
+    <file>pictures/icons8-blue-square-48.png</file>
+    <file>pictures/icons8-yellow-circle-48.png</file>
+    <file>pictures/icons8-right-button-100.png</file>
+    <file>pictures/2024071713231427.png</file>
+    <file>pictures/2024071419025207.png</file>
+    <file>pictures/9c435bd35aff9e91537689d778621ea9.jpg</file>
+    <file>pictures/2024061802000163.png</file>
+    <file>pictures/ea3bfba10c73411c9bb25b3de43b8e9.png</file>
+    <file>pictures/res - 副本.qrc</file>
+  </qresource>
+  <qresource prefix="新前缀">
+    <file>pictures/9c435bd35aff9e91537689d778621ea9.jpg</file>
+    <file>pictures/2024061802000163.png</file>
+    <file>pictures/2024071419025207.png</file>
+    <file>pictures/2024071713231427.png</file>
+    <file>pictures/ea3bfba10c73411c9bb25b3de43b8e9.png</file>
+    <file>pictures/icons8-right-button-100.png</file>
+    <file>pictures/icons8-yellow-circle-48.png</file>
+    <file>pictures/res - 副本.qrc</file>
+  </qresource>
+</RCC>

@@ -1,0 +1,100 @@
+import sensor, image, time, os, ml, math, uos, gc, pyb
+
+# 初始化摄像头
+sensor.reset()
+sensor.set_pixformat(sensor.RGB565)
+sensor.set_framesize(sensor.QVGA)  # 320x240分辨率
+sensor.skip_frames(time=2000)      # 等待摄像头稳定
+
+# 全局参数配置
+thresholds = [(80, 255)]           # 简单颜色阈值（红色检测）
+min_confidence = 0.5               # 最小置信度阈值
+threshold_list = [(math.ceil(min_confidence * 255), 255)]  # 置信度映射到0-255范围
+
+# UART通信初始化
+uart = pyb.UART(3, 115200)
+uart.init(115200, bits=8, parity=None, stop=1)
+
+# 模型和标签初始化
+net = None
+labels = None
+
+def file_exists(filename):
+    """检查文件是否存在"""
+    try:
+        uos.stat(filename)
+        return True
+    except OSError:
+        return False
+
+# 初始化模型和标签
+try:
+    # 强制文件检查
+    if not file_exists('trained.tflite'):
+        raise Exception("[FATAL] 模型文件 trained.tflite 未找到")
+    if not file_exists('labels.txt'):
+        raise Exception("[FATAL] 标签文件 labels.txt 未找到")
+
+    # 动态加载模型到内存或闪存
+    model_size = uos.stat('trained.tflite')[6]
+    load_to_ram = model_size < (gc.mem_free() - 64*1024)  # 保留64KB安全空间
+    net = ml.Model('trained.tflite', load_to_fb=load_to_ram)
+
+    # 安全加载标签
+    with open('labels.txt', 'r') as f:
+        labels = [line.strip() for line in f if line.strip()]  # 过滤空行
+
+except Exception as e:
+    sensor.deinit()  # 释放摄像头资源
+    raise Exception(f"初始化失败: {str(e)}")
+
+# 颜色定义
+colors = {
+    "red": (255, 0, 0),
+    "green": (0, 255, 0)
+}
+
+def fomo_post_process(model, inputs, outputs):
+    ob, oh, ow, oc = model.output_shape[0]
+    x_scale = inputs[0].roi[2] / ow
+    y_scale = inputs[0].roi[3] / oh
+    scale = min(x_scale, y_scale)
+    x_offset = ((inputs[0].roi[2] - (ow * scale)) / 2) + inputs[0].roi[0]
+    y_offset = ((inputs[0].roi[3] - (oh * scale)) / 2) + inputs[0].roi[1]
+    l = [[] for i in range(oc)]
+    for i in range(oc):
+        img = image.Image(outputs[0][0, :, :, i] * 255.0)
+        blobs = img.find_blobs(threshold_list, x_stride=1, y_stride=1, area_threshold=1, pixels_threshold=1)
+        for b in blobs:
+            rect = b.rect()
+            x, y, w, h = rect
+            score = (
+                img.get_statistics(thresholds=threshold_list, roi=rect).l_mean() / 255.0
+            )
+            x = int((x * scale) + x_offset)
+            y = int((y * scale) + y_offset)
+            w = int(w * scale)
+            h = int(h * scale)
+            l[i].append((x, y, w, h, score))
+    return l
+clock = time.clock()
+while True:
+    try:
+        clock.tick()
+        img = sensor.snapshot()
+        blobs = img.find_blobs(thresholds, x_stride=2, y_stride=2, area_threshold=500, pixels_threshold=500)
+        for blob in blobs:
+            img.draw_rectangle(blob.rect(), color=colors["red"], thickness=2)
+            img.draw_cross(blob.cx(), blob.cy())
+        for i, detection_list in enumerate(net.predict([img], callback=fomo_post_process)):
+            if i == 0 or len(detection_list) == 0:
+                continue
+            for x, y, w, h, score in detection_list:
+                center_x = math.floor(x + (w / 2))
+                center_y = math.floor(y + (h / 2))
+                img.draw_rectangle(x, y, w, h, color=colors["green"], thickness=2)
+                print(f'{labels[i]}: x={center_x}, y={center_y}, score={score:.2f}')
+                uart.write(f'{labels[i]}:{center_x},{center_y},{score:.2f}\n')
+    except Exception as e:
+        print("Error:", e)
+        continue

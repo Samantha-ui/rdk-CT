@@ -1,0 +1,24 @@
+# 全局屏蔽所有PyCharm工程文件
+.idea/
+*.iml
+misc.xml
+modules.xml
+workspace.xml
+out/
+
+# 精准屏蔽两处虚拟环境（完全匹配你的目录层级）
+网页源码/ican/jieshi/
+wwtx/wwt/myenv/
+
+# Python缓存、编译垃圾
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+
+# 系统临时文件
+.DS_Store
+Thumbs.db
+tmp/
+temp/

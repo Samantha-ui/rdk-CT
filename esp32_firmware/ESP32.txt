@@ -1,0 +1,64 @@
+#include <HardwareSerial.h>
+#include <ESP32Servo.h>
+
+HardwareSerial mySerial(0);  // 使用 UART0
+Servo servoX;                 // 控制水平舵机
+Servo servoY;                 // 控制垂直舵机
+
+const int servoXPin = 14;    // 水平舵机连接的 GPIO 引脚
+const int servoYPin = 13;    // 垂直舵机连接的 GPIO 引脚
+
+const int centerX = 160;     // 图像中心 X 坐标
+const int centerY = 120;     // 图像中心 Y 坐标
+const int tolerance = 30;     // 容差范围，允许目标在中心附近的偏移量
+
+void setup() {
+  Serial.begin(115200);        // 调试串口
+  mySerial.begin(115200, SERIAL_8N1, 44, 43);  // UART0 设置为 44(RX), 43(TX)
+
+  servoX.attach(servoXPin);   // 附加水平舵机
+  servoY.attach(servoYPin);   // 附加垂直舵机
+
+  // 初始化舵机位置
+  servoX.write(60);  // 水平舵机初始位置为90度
+  servoY.write(0);  // 垂直舵机初始位置为90度
+}
+
+void loop() {
+  if (mySerial.available()) {
+    String data = mySerial.readStringUntil('\n');  // 读取 UART 数据
+    
+    Serial.println("收到数据: " + data);  // 打印接收到的数据
+
+    // 解析数据
+    int commaIndex1 = data.indexOf(',');
+    int commaIndex2 = data.indexOf(',', commaIndex1 + 1);
+    int commaIndex3 = data.indexOf(',', commaIndex2 + 1);
+
+    String label = data.substring(0, commaIndex1);                  // 对象标签
+    String centerXReceived = data.substring(commaIndex1 + 1, commaIndex2);  // 中心 X 坐标
+    String centerYReceived = data.substring(commaIndex2 + 1, commaIndex3);  // 中心 Y 坐标
+    String score = data.substring(commaIndex3 + 1);                 // 置信度分数
+
+    // 转换接收到的中心坐标为整数
+    int x = centerXReceived.toInt();
+    int y = centerYReceived.toInt();
+
+    // 如果偏离中心超过容差范围，则直接调整舵机位置
+    if (abs(x - centerX) > tolerance) {
+      int targetServoXAngle = map(x, 0, 320, 0, 120);  // 将 X 坐标映射到舵机的 0-180 度范围
+      servoX.write(targetServoXAngle);  // 直接设置水平舵机位置
+    }
+    
+    if (abs(y - centerY) > tolerance) {
+      int targetServoYAngle = map(y, 0, 240, 0, 45);  // 将 Y 坐标映射到舵机的 0-180 度范围
+      servoY.write(targetServoYAngle);  // 直接设置垂直舵机位置
+    }
+
+    // 打印解析出的数据
+    Serial.println("标签: " + label);
+    Serial.println("中心 X: " + centerXReceived);
+    Serial.println("中心 Y: " + centerYReceived);
+    Serial.println("分数: " + score);
+  }
+}

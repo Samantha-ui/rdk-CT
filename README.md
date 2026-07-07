@@ -1,32 +1,42 @@
-# 地瓜机器人大赛 基于RDK X5的胸部CT智能辅助诊断系统完整参赛方案
-## 项目分层结构
-1. wwtx/wwt：PC上位可视化界面（PyQt交互面板、CT图像可视化展示）
-2. 网页源码/ican：第二套PyQt前端页面工程（胸部CT智能诊断交互界面）
-3. openmv-version：独立OpenMV机器视觉识别代码（摄像头采集、目标颜色检测、UART串口通信下发坐标）
-4. esp32_firmware：ESP32下位机舵机云台控制程序，接收视觉坐标自动追踪目标
+# Complete Competition Scheme of Chest CT Intelligent Auxiliary Diagnosis System Based on RDK X5 for Digu Robot Contest
 
-## 硬件清单
-1. OpenMV视觉开发板
-2. ESP32单片机
-3. 双轴舵机云台
-4. RDK X5开发板
-5. 显示屏
+[简体中文 Version](./README_cn.md)
 
-## 运行环境
-### 1. PC上位端（wwtx/wwt）
-Python 3.8，GUI框架PyQt
-一键安装依赖：`pip install -r requirements.txt`
-启动命令：`python main.py`
+## Project Directory Structure
+1. wwtx/wwt: PC upper computer visualization interface (PyQt interactive panel, CT image visualization display)
+2. web-src/ican: The second PyQt front-end project, an interactive interface dedicated to intelligent chest CT diagnosis
+3. openmv-version: Independent OpenMV machine vision recognition program, including camera image acquisition, color target detection, and UART serial communication for coordinate transmission
+4. esp32_firmware: Servo gimbal control program for ESP32 lower computer, which automatically tracks targets after receiving visual coordinate data
 
-### 1.2 第二套PC交互端（网页源码/ican）
-同样基于Python3.8 + PyQt开发，LungAI胸部CT智能诊断可视化界面，依赖库与wwtx工程完全一致，可共用requirements.txt环境清单
-启动方式：进入网页源码/ican目录，执行对应主py文件运行CT诊断界面
+## Hardware List
+- OpenMV Vision Development Board
+- ESP32 Microcontroller
+- Dual-axis Servo Gimbal
+- RDK X5 Development Board
+- Display Screen
 
-### 2. OpenMV视觉端（openmv-version）
-内置sensor、image、pyb串口库，实现图像采集与坐标下发
-### 3. ESP32下位机（esp32_firmware）
-Arduino IDE编译，依赖HardwareSerial、ESP32Servo库
-串口统一波特率：115200 8N1
+## Operating Environment
+### 1. PC Upper Computer (wwtx/wwt)
+Python 3.8, GUI Framework: PyQt
+One-click dependency installation:
+```bash
+pip install -r requirements.txt
+```
+Launch command:
+```bash
+python main.py
+```
 
-## 通信逻辑
-OpenMV通过UART3将目标偏移坐标下发至ESP32 UART0，ESP32自动调整云台舵机追踪目标
+### 2. Secondary PC Interactive Terminal (web-src/ican)
+Also developed with Python 3.8 + PyQt. It serves as the visualization panel for LungAI intelligent chest CT diagnosis, sharing identical dependent libraries and the `requirements.txt` file with the wwtx project.
+Startup method: Navigate to the web-src/ican directory and run the corresponding main Python file to launch the CT diagnosis interface.
+
+### 3. OpenMV Vision Module (openmv-version)
+Built-in sensor, image and pyb serial libraries are used to implement image capture and coordinate data transmission.
+
+### 4. ESP32 Lower Computer (esp32_firmware)
+Compiled via Arduino IDE, dependent libraries: HardwareSerial, ESP32Servo
+Unified serial port parameter: 115200 8N1
+
+## Communication Logic
+OpenMV transmits target offset coordinates to UART0 of ESP32 through UART3, and ESP32 automatically adjusts the servo gimbal to track targets.
